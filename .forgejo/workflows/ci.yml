@@ -1,8 +1,17 @@
 name: CI
 
+# lint-and-build: fast feedback on every push and PR.
+# ci: the shared pipeline (infrastructure-ci/ci): scan, build and push the
+#   image, SBOM, vulnerability gate, then on main sign it with Vault transit
+#   and ask the deploy gateway to roll the digest out. Pull requests build and
+#   scan only. Configured by .ci/app.yaml.
+
 on:
   push:
     branches: [main]
+  pull_request:
+
+enable-openid-connect: true
 
 jobs:
   lint-and-build:
@@ -25,3 +34,8 @@ jobs:
 
       - name: Build
         run: npm run build
+
+  ci:
+    needs: lint-and-build
+    uses: infrastructure-ci/ci/.forgejo/workflows/standard-ci.yml@v1
+    secrets: inherit

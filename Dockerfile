@@ -15,10 +15,11 @@ COPY public/ ./public/
 ENV NODE_ENV=production
 RUN bun run build
 
-# Production stage
-FROM nginx:1.27-alpine AS production
+# Production stage. The unprivileged image runs as uid 101 and keeps its pid
+# file and caches under /tmp, so it works with a read-only root filesystem.
+FROM nginxinc/nginx-unprivileged:1.27-alpine AS production
 
-# Copy built assets
+COPY nginx/default.conf /etc/nginx/conf.d/default.conf
 COPY --from=builder /usr/src/app/dist /usr/share/nginx/html
 
-EXPOSE 80
+EXPOSE 8080
