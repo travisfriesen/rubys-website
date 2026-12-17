@@ -1,71 +1,63 @@
 import { Button } from "@/components/Button";
-import { useState } from "react";
+import GiftCardPromotion from "@/components/GiftCardPromotion";
+import { useCallback, useState } from "react";
 import { FaBars } from "react-icons/fa";
 
-export default function Navbar() {
-  const [isOpen, setIsOpen] = useState(false);
+const navigationLinks = [
+  { href: "/golf", label: "Golf" },
+  { href: "/minigolf", label: "Mini Golf" },
+  { href: "/hotdogcart", label: "Hot Dog Cart" },
+  { href: "/arcade", label: "Boardwalk Station" },
+];
 
-  const handleClick = () => {
-    setIsOpen(!isOpen);
-  };
+export default function Navbar() {
+  const [openPanel, setOpenPanel] = useState<"sale" | "menu" | null>("sale");
+  const closePromotion = useCallback(() => {
+    setOpenPanel((panel) => (panel === "sale" ? null : panel));
+  }, []);
 
   return (
-    <div>
-      <div className="desktop-only h-20 bg-r-red w-full align-middle grid grid-cols-5 justify-center">
-        <div className="flex justify-center">
-          <img src="/rubys.svg" alt="Ruby's Paradise Logo" width={68} height={68} />
-        </div>
-        {}
-        <div className="flex m-auto text-3xl">
-          <Button href={"/"} label={"Ruby's Paradise"} />
-        </div>
-        <div className="col-span-1"></div>
-        <div className="col-span-2 flex items-center justify-end gap-6 pr-10">
-          <Button href="/golf" label="Golf" />
-          <Button href="/minigolf" label="Mini Golf" />
-          <Button href="/hotdogcart" label="Hot Dog Cart" />
-          <Button href="/arcade" label="Boardwalk Station" />
-        </div>
+    <nav
+      aria-label="Main navigation"
+      className="relative flex items-center gap-x-1 bg-r-red text-r-text min-[400px]:gap-x-2 min-[902px]:gap-x-4"
+    >
+      <div className="ml-2 flex min-h-20 shrink-0 items-center min-[400px]:ml-3 min-[902px]:ml-6">
+        <img
+          src="/rubys.svg"
+          alt="Ruby's Paradise Logo"
+          width={68}
+          height={68}
+          className="size-9 min-[400px]:size-12 min-[902px]:size-[68px]"
+        />
       </div>
-      <div className="mobile-only h-20 bg-r-red w-full align-middle grid grid-cols-4 justify-center">
-        <div className="flex justify-center">
-          <img src="/rubys.svg" alt="Ruby's Paradise Logo" width={68} height={68} />
-        </div>
-        {}
-        <div className="flex m-auto text-3xl">
-          <Button href={"/"} label={"Ruby's Paradise"} />
-        </div>
-        <div className="col-span-1"></div>
-        <div className="col-span-1 inline-grid text-middle">
-          <button onClick={handleClick} className="flex m-auto justify-center">
-            <FaBars size={32} />
-          </button>
-        </div>
+      <div className="mr-auto text-sm min-[450px]:text-lg min-[902px]:text-2xl">
+        <Button href="/" label="Ruby's Paradise" />
       </div>
-      <div
-        className={`mobile-only absolute inline-grid grid-rows-4 bg-r-red w-full justify-center pointer-events-none ${isOpen ? "z-10" : "z--10"}`}
+      <GiftCardPromotion
+        isOpen={openPanel === "sale"}
+        onToggle={() => setOpenPanel((panel) => (panel === "sale" ? null : "sale"))}
+        onClose={closePromotion}
+      />
+      <button
+        type="button"
+        aria-label="Toggle navigation"
+        aria-controls="navigation-links"
+        aria-expanded={openPanel === "menu"}
+        onClick={() => setOpenPanel((panel) => (panel === "menu" ? null : "menu"))}
+        className="mr-2 grid size-11 shrink-0 place-items-center focus-visible:outline-2 min-[400px]:mr-3 min-[902px]:hidden"
       >
-        <div
-          className={`row-span-1 h-16 m-auto content-center [pointer-events:all] ${isOpen ? "z-20" : "z--10"}`}
-        >
-          <Button href="/golf" label="Golf" />
-        </div>
-        <div
-          className={`row-span-1 h-16 m-auto content-center [pointer-events:all] ${isOpen ? "z-20" : "z--10"}`}
-        >
-          <Button href="/minigolf" label="Mini Golf" />
-        </div>
-        <div
-          className={`row-span-1 h-16 m-auto content-center [pointer-events:all] ${isOpen ? "z-20" : "z--10"}`}
-        >
-          <Button href="/hotdogcart" label="Hot Dog Cart" />
-        </div>
-        <div
-          className={`row-span-1 h-16 m-auto content-center [pointer-events:all] ${isOpen ? "z-20" : "z--10"}`}
-        >
-          <Button href="/arcade" label="Boardwalk Station" />
-        </div>
+        <FaBars size={24} aria-hidden="true" />
+      </button>
+      <div
+        id="navigation-links"
+        className={`absolute inset-x-0 top-full z-20 flex-col gap-1 bg-r-red py-2 min-[902px]:static min-[902px]:mr-6 min-[902px]:flex min-[902px]:flex-row min-[902px]:gap-5 min-[902px]:py-0 ${openPanel === "menu" ? "flex" : "hidden"}`}
+      >
+        {navigationLinks.map(({ href, label }) => (
+          <div key={href} className="flex min-h-11 items-center">
+            <Button href={href} label={label} onClick={() => setOpenPanel(null)} />
+          </div>
+        ))}
       </div>
-    </div>
+    </nav>
   );
 }
