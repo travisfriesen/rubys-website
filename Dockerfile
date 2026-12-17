@@ -1,10 +1,10 @@
 # Build stage
-FROM oven/bun:1.3.13 AS builder
+FROM node:22-alpine AS builder
 WORKDIR /usr/src/app
 
 # Copy package files first to leverage caching
-COPY package.json bun.lock ./
-RUN bun install
+COPY package.json package-lock.json ./
+RUN npm ci
 
 # Copy only necessary files for build
 COPY tsconfig.json vite.config.ts postcss.config.mjs tailwind.config.ts index.html ./
@@ -13,7 +13,7 @@ COPY public/ ./public/
 
 # Build static assets
 ENV NODE_ENV=production
-RUN bun run build
+RUN npm run build
 
 # Production stage. The unprivileged image runs as uid 101 and keeps its pid
 # file and caches under /tmp, so it works with a read-only root filesystem.
