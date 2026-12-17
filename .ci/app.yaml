@@ -1,0 +1,13 @@
+version: 1
+
+app:
+  name: rubys-website
+  image: git.travisf.ca/infrastructure/rubys-website # no tag, CI pins the digest
+
+sign:
+  # This repo is outside the `infrastructure` org, so the org-wide ci-sign role
+  # does not admit it. iac terraform/vault/forgejo-jwt.tf defines this one.
+  vault_role: rubys-website-image
+
+# Production only, from main (the shared defaults). The gateway's allow-list
+# entry in iac kubernetes/apps/deploy-gateway/config.toml must agree.

@@ -15,10 +15,19 @@ COPY public/ ./public/
 ENV NODE_ENV=production
 RUN bun run build
 
-# Production stage
-FROM nginx:1.27-alpine AS production
+# Production stage. The unprivileged image runs as uid 101 and keeps its pid
+# file and caches under /tmp, so it works with a read-only root filesystem.
+FROM nginxinc/nginx-unprivileged:1.31-alpine AS production
 
-# Copy built assets
+# The base image lags Alpine's security fixes, and the CI vulnerability gate
+# fails on fixable high CVEs. Upgrade packages, then drop back to non-root.
+USER root
+RUN apk upgrade --no-cache
+
+COPY nginx/default.conf /etc/nginx/conf.d/default.conf
 COPY --from=builder /usr/src/app/dist /usr/share/nginx/html
 
-EXPOSE 80
+# Already the base image's user; stated so scanners and readers can see it.
+USER 101
+
+EXPOSE 8080
