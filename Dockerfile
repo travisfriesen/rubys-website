@@ -17,7 +17,12 @@ RUN bun run build
 
 # Production stage. The unprivileged image runs as uid 101 and keeps its pid
 # file and caches under /tmp, so it works with a read-only root filesystem.
-FROM nginxinc/nginx-unprivileged:1.27-alpine AS production
+FROM nginxinc/nginx-unprivileged:1.31-alpine AS production
+
+# The base image lags Alpine's security fixes, and the CI vulnerability gate
+# fails on fixable high CVEs. Upgrade packages, then drop back to non-root.
+USER root
+RUN apk upgrade --no-cache
 
 COPY nginx/default.conf /etc/nginx/conf.d/default.conf
 COPY --from=builder /usr/src/app/dist /usr/share/nginx/html
