@@ -102,6 +102,9 @@ export default function GiftCardPromotion({ isOpen, onToggle, onClose }: GiftCar
           Save $5
         </h2>
         <p className="mt-2 text-lg">On each gift card under $70</p>
+        <p className="mt-1 text-sm">
+          Code <strong>CHRISTMAS2026</strong> is required at checkout.
+        </p>
         <div className="mt-4 border-t border-r-yellow pt-3">
           <p className="text-sm font-semibold">Sale ends in</p>
           <div
